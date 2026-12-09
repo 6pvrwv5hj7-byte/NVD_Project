@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a1d">
+  <title>Navidad 2026 · Demo NVD</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+
+  <header class="hero">
+    <p class="hero__eyebrow">Demo NVD</p>
+    <h1 class="hero__title">Feliz Navidad</h1>
+    <p class="hero__subtitle">Faltan para Nochebuena</p>
+
+    <div class="countdown" id="countdown" role="timer" aria-live="polite">
+      <div class="countdown__item"><span id="cd-dias">00</span><small>días</small></div>
+      <div class="countdown__item"><span id="cd-horas">00</span><small>horas</small></div>
+      <div class="countdown__item"><span id="cd-min">00</span><small>min</small></div>
+      <div class="countdown__item"><span id="cd-seg">00</span><small>seg</small></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="lista">
+      <h2>🎁 Mi lista de regalos</h2>
+      <p class="card__hint">Se guarda en este navegador.</p>
+      <form class="regalo-form" id="regalo-form">
+        <input id="regalo-input" type="text" placeholder="¿Qué regalo? ¿Para quién?" maxlength="60" autocomplete="off" required>
+        <button type="submit" aria-label="Agregar regalo">+</button>
+      </form>
+      <ul class="regalos" id="regalos"></ul>
+      <p class="regalos__vacio" id="regalos-vacio">Aún no hay regalos. ¡Agrega el primero!</p>
+    </section>
+
+    <section class="card">
+      <h2>📅 Fechas clave</h2>
+      <ol class="timeline">
+        <li><strong>16 dic</strong><span>Inician las posadas</span></li>
+        <li><strong>24 dic</strong><span>Nochebuena y cena familiar</span></li>
+        <li><strong>25 dic</strong><span>Navidad: ¡a abrir regalos!</span></li>
+        <li><strong>31 dic</strong><span>Fin de año y las 12 uvas</span></li>
+        <li><strong>6 ene</strong><span>Día de Reyes y rosca</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>🍪 Receta rápida: galletas de jengibre</h2>
+      <details>
+        <summary>Ingredientes</summary>
+        <ul class="lista">
+          <li>3 tazas de harina</li>
+          <li>1 cdta. de jengibre y 1 de canela</li>
+          <li>½ taza de mantequilla</li>
+          <li>½ taza de azúcar morena</li>
+          <li>1 huevo y ½ taza de miel</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Preparación</summary>
+        <ol class="lista">
+          <li>Mezcla los secos en un tazón.</li>
+          <li>Bate la mantequilla con el azúcar, el huevo y la miel.</li>
+          <li>Une todo, refrigera la masa 1 hora.</li>
+          <li>Extiende, corta figuras y hornea 10 min a 180 °C.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="card card--deseo">
+      <h2>✨ Deseo navideño</h2>
+      <p class="deseo" id="deseo">Toca el botón para recibir un deseo.</p>
+      <button class="btn" id="btn-deseo" type="button">Dame un deseo</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <button class="btn btn--ghost" id="btn-nieve" type="button" aria-pressed="true">❄️ Nieve: activada</button>
+    <p>Demo NVD · Navidad 2026</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
