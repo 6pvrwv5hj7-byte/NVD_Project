@@ -1,28 +1,31 @@
 :root {
   --verde: #0f2a1d;
   --verde-2: #173d2a;
-  --rojo: #c8323c;
-  --rojo-2: #e2545d;
-  --oro: #f2c14e;
   --crema: #fbf6ec;
-  --texto: #f4efe4;
-  --texto-suave: #c9d6cc;
-  --radio: 18px;
+  --vino: #5a121b;
 }
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: none; /* sin barra, para que la sección no se mueva al llegar */
+}
+html::-webkit-scrollbar { display: none; }
 
 body {
   margin: 0;
-  min-height: 100vh;
+  overflow-x: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--texto);
-  background: radial-gradient(120% 60% at 50% 0%, var(--verde-2), var(--verde) 70%);
-  background-attachment: fixed;
-  line-height: 1.5;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color: var(--crema);
+  background: radial-gradient(120% 60% at 50% 0%, var(--verde-2), var(--verde) 70%) fixed var(--verde);
+}
+
+/* No se puede desplazar hasta estar dentro del regalo */
+body:not(.dentro-del-regalo) {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
 }
 
 #nieve {
@@ -31,256 +34,488 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1; /* la nieve cae por delante de todo */
 }
 
-header, main, footer { position: relative; z-index: 1; }
-
-/* Hero */
-.hero {
-  text-align: center;
-  padding: 48px 20px 28px;
-}
-.hero__eyebrow {
-  margin: 0;
-  font-size: .8rem;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--oro);
-}
-.hero__title {
-  margin: 6px 0 4px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.6rem, 12vw, 4rem);
-  line-height: 1.05;
-  color: var(--crema);
-  text-shadow: 0 2px 12px rgba(0,0,0,.35);
-}
-.hero__subtitle {
-  margin: 0 0 18px;
-  color: var(--texto-suave);
-}
-
-.countdown {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  max-width: 420px;
-  margin: 0 auto;
-}
-.countdown__item {
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 14px;
-  padding: 12px 4px 8px;
-  backdrop-filter: blur(4px);
-}
-.countdown__item span {
-  display: block;
-  font-size: 1.8rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--oro);
-}
-.countdown__item small {
-  font-size: .72rem;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--texto-suave);
-}
-
-/* Cards */
-main {
-  display: grid;
-  gap: 16px;
-  padding: 8px 16px 24px;
-  max-width: 560px;
-  margin: 0 auto;
-}
-.card {
-  background: var(--crema);
-  color: #2b2b2b;
-  border-radius: var(--radio);
-  padding: 20px 18px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.25);
-}
-.card h2 {
-  margin: 0 0 10px;
-  font-size: 1.2rem;
-  color: var(--verde);
-}
-.card__hint {
-  margin: -6px 0 12px;
-  font-size: .85rem;
-  color: #6b6b6b;
-}
-
-/* Lista de regalos */
-.regalo-form {
-  display: flex;
-  gap: 8px;
-}
-.regalo-form input {
-  flex: 1;
-  min-width: 0;
-  font-size: 16px; /* evita zoom en iOS */
-  padding: 12px 14px;
-  border: 2px solid #e2dccf;
-  border-radius: 12px;
-  background: #fff;
-}
-.regalo-form input:focus {
-  outline: none;
-  border-color: var(--rojo);
-}
-.regalo-form button {
-  width: 48px;
-  flex: 0 0 48px;
-  font-size: 1.6rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--rojo);
-  color: #fff;
-  cursor: pointer;
-}
-.regalos {
-  list-style: none;
-  margin: 14px 0 0;
+/* ---------- Sección 1: regalo 3D ---------- */
+/* Ocupa toda la pantalla, así se abre tocando en cualquier parte */
+.escena {
+  --w: min(46vw, 34vh, 230px);    /* ancho de la caja */
+  --h: calc(var(--w) * .74);      /* alto de la caja */
+  --l: calc(var(--w) * 1.08);     /* ancho de la tapa */
+  --t: calc(var(--w) * .2);       /* alto de la tapa */
+  --lejos: 700px;                 /* distancia de la cámara */
+  position: fixed;
+  inset: 0;
+  width: 100%;
   padding: 0;
-}
-.regalos li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px dashed #e2dccf;
-}
-.regalos li:last-child { border-bottom: 0; }
-.regalos input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--verde-2);
-  flex: 0 0 auto;
-}
-.regalos label {
-  flex: 1;
-  word-break: break-word;
-}
-.regalos li.hecho label {
-  text-decoration: line-through;
-  color: #9a9a9a;
-}
-.regalos .borrar {
   border: 0;
+  overflow: hidden;
   background: none;
-  font-size: 1.2rem;
-  color: #b0a99b;
-  padding: 6px 8px;
-  cursor: pointer;
-}
-.regalos__vacio {
-  margin: 12px 0 0;
-  font-size: .9rem;
-  color: #8a8a8a;
-}
-.regalos__vacio[hidden] { display: none; }
-
-/* Timeline */
-.timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.timeline li {
-  display: flex;
-  gap: 14px;
-  padding: 10px 0;
-  border-left: 3px solid var(--rojo-2);
-  padding-left: 14px;
-  position: relative;
-}
-.timeline li::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: 16px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--oro);
-  border: 2px solid var(--crema);
-}
-.timeline strong {
-  flex: 0 0 56px;
-  color: var(--rojo);
-}
-
-/* Receta */
-details {
-  border: 1px solid #e2dccf;
-  border-radius: 12px;
-  padding: 0 14px;
-  margin-top: 10px;
-  background: #fff;
-}
-summary {
-  padding: 12px 0;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--verde-2);
-}
-.lista {
-  margin: 0 0 12px;
-  padding-left: 20px;
-}
-
-/* Deseo */
-.card--deseo { text-align: center; }
-.deseo {
-  min-height: 3em;
-  font-family: Georgia, serif;
-  font-size: 1.1rem;
-  font-style: italic;
-  margin: 6px 0 14px;
-  transition: opacity .3s;
-}
-
-/* Botones */
-.btn {
-  display: inline-block;
-  font-size: 1rem;
-  font-weight: 600;
-  padding: 14px 26px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--rojo);
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(200, 50, 60, .35);
+  font: inherit;
+  color: var(--crema);
   -webkit-tap-highlight-color: transparent;
 }
-.btn:active { transform: scale(.97); }
-.btn--ghost {
-  background: rgba(255,255,255,.1);
-  border: 1px solid rgba(255,255,255,.25);
-  box-shadow: none;
-  font-size: .9rem;
-  padding: 10px 18px;
+.cerrada .escena { cursor: pointer; }
+.escena:focus-visible {
+  outline: 3px solid var(--crema);
+  outline-offset: -6px;
+}
+.frase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--w) * .78);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: opacity .3s;
+}
+.abierta .frase { opacity: 0; }
+
+.vista {
+  position: absolute;
+  inset: 0;
+  perspective: var(--lejos);
+  animation: flotar 1.8s ease-in-out infinite;
+}
+.abierta .vista { animation: none; }
+
+.camara,
+.caja,
+.tapa { transform-style: preserve-3d; }
+
+.camara {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(-20deg) rotateY(-28deg);
+}
+.caja {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - var(--h) / 2);
+  width: var(--w);
+  height: var(--h);
+  --lado: var(--w);
+  --alto: var(--h);
+}
+.tapa {
+  position: absolute;
+  left: calc((var(--w) - var(--l)) / 2);
+  top: calc(var(--t) * -.8);
+  width: var(--l);
+  height: var(--t);
+  --lado: var(--l);
+  --alto: var(--t);
 }
 
-/* Footer */
-.footer {
+/* Caras: --lado y --alto cambian según sean de la caja o de la tapa */
+.cara {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--lado);
+  height: var(--alto);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.fuera {
+  background: linear-gradient(90deg, var(--rojo) 42%, var(--cinta) 42% 58%, var(--rojo) 58%);
+}
+.fuera.frente    { --rojo: #c8323c; --cinta: #fbf6ec; transform: translateZ(calc(var(--lado) / 2)); }
+.fuera.atras     { --rojo: #a12630; --cinta: #d9d2c4; transform: rotateY(180deg) translateZ(calc(var(--lado) / 2)); }
+.fuera.derecha   { --rojo: #a12630; --cinta: #d9d2c4; transform: rotateY(90deg) translateZ(calc(var(--lado) / 2)); }
+.fuera.izquierda { --rojo: #a12630; --cinta: #d9d2c4; transform: rotateY(-90deg) translateZ(calc(var(--lado) / 2)); }
+.tapa .fuera.frente { --rojo: #d63c46; }
+.tapa .fuera:not(.frente) { --rojo: #b12c36; }
+
+.dentro { background: linear-gradient(#b5343f, #7a1b26 70%, #48101a); }
+.dentro.frente    { transform: translateZ(calc(var(--lado) / 2)) rotateY(180deg); }
+.dentro.atras     { transform: translateZ(calc(var(--lado) / -2)); }
+.dentro.derecha   { transform: rotateY(90deg) translateZ(calc(var(--lado) / 2)) rotateY(180deg); }
+.dentro.izquierda { transform: rotateY(-90deg) translateZ(calc(var(--lado) / 2)) rotateY(180deg); }
+
+.fondo,
+.arriba,
+.abajo {
+  height: var(--lado);
+  top: calc((var(--alto) - var(--lado)) / 2);
+}
+.fondo {
+  background: var(--vino);
+  transform: rotateX(90deg) translateZ(calc(var(--alto) / -2 - 1px));
+}
+/* Copia de la sección 2, reducida para caber en el fondo de la caja.
+   --pantalla-x, --pantalla-y y --k (escala) los calcula js/app.js */
+.suelo {
+  position: absolute;
+  width: var(--pantalla-x);
+  height: var(--pantalla-y);
+  left: calc(50% - var(--pantalla-x) / 2);
+  top: calc(50% - var(--pantalla-y) / 2);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(90deg) translateZ(calc(var(--alto) / -2)) scale(var(--k, .2));
+}
+.arriba {
+  background:
+    linear-gradient(90deg, transparent 42%, #fffaf0 42% 58%, transparent 58%),
+    linear-gradient(#e24a54 42%, #fffaf0 42% 58%, #e24a54 58%);
+  transform: rotateX(90deg) translateZ(calc(var(--alto) / 2));
+}
+.abajo {
+  background: #6d1720;
+  transform: rotateX(-90deg) translateZ(calc(var(--alto) / 2));
+}
+.mono {
+  position: absolute;
+  left: 15%;
+  bottom: 92%;
+  width: 70%;
+  overflow: visible;
+  fill: none;
+  stroke: #fffaf0;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  transform: rotateY(28deg); /* de frente a la cámara */
+}
+
+/* Apertura: la tapa sale volando y la cámara sube, mira hacia abajo y entra */
+.abierta .tapa { animation: destapar 1.9s linear forwards; }
+.abierta .camara { animation: entrar 5.6s linear forwards; }
+
+@keyframes destapar {
+  0%   { transform: none; animation-timing-function: ease-in-out; }
+  10%  { transform: translateY(-4%) rotateZ(-4deg); animation-timing-function: ease-in-out; }
+  20%  { transform: translateY(-8%) rotateZ(4deg); animation-timing-function: ease-out; }
+  50%  { transform: translateY(calc(var(--w) * -.75)) rotateZ(14deg); animation-timing-function: ease-in; }
+  100% { transform: translate3d(130vw, calc(var(--w) * -1.3), 0) rotateZ(160deg); }
+}
+@keyframes entrar {
+  0%, 16% {
+    transform: translateZ(0) rotateX(-20deg) rotateY(-28deg);
+    animation-timing-function: cubic-bezier(.45, 0, .4, 1);
+  }
+  50% {
+    transform: translateZ(0) rotateX(-90deg) rotateY(0deg);
+    animation-timing-function: cubic-bezier(.5, 0, .3, 1);
+  }
+  /* Se detiene justo donde la copia del fondo mide lo mismo que la pantalla */
+  100% {
+    transform: translateZ(calc(var(--lejos) * (1 - var(--k, .2)) + var(--h) / 2)) rotateX(-90deg) rotateY(0deg);
+  }
+}
+@keyframes flotar {
+  50% { transform: translateY(-7px); }
+}
+
+/* ---------- Sección 2: dentro del regalo ---------- */
+.escena[hidden] { display: none; }
+
+.interior {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding: 78px 18px 64px;
   text-align: center;
-  padding: 8px 16px 32px;
-  color: var(--texto-suave);
-  font-size: .85rem;
+  color: var(--crema);
+  background: radial-gradient(closest-side, #8f2630, var(--vino)) var(--vino);
 }
-.footer p { margin: 12px 0 0; }
+main > .interior { visibility: hidden; }
+.dentro-del-regalo main > .interior { visibility: visible; }
 
-@media (min-width: 700px) {
-  .hero { padding-top: 72px; }
+/* Luces navideñas */
+.luces {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
+.luces span { position: absolute; }
+.luces__destellos {
+  inset: 0;
+  background:
+    radial-gradient(circle at 40px 150px, rgba(242, 193, 78, 0.13) 31px, transparent 34px),
+    radial-gradient(circle at 330px 240px, rgba(242, 193, 78, 0.12) 43px, transparent 46px),
+    radial-gradient(circle at 60px 420px, rgba(226, 84, 93, 0.2) 45px, transparent 48px),
+    radial-gradient(circle at 350px 500px, rgba(242, 193, 78, 0.14) 27px, transparent 30px),
+    radial-gradient(circle at 200px 610px, rgba(226, 84, 93, 0.17) 37px, transparent 40px),
+    radial-gradient(circle at 345px 90px, rgba(226, 84, 93, 0.2) 21px, transparent 24px),
+    radial-gradient(circle at 120px 690px, rgba(242, 193, 78, 0.13) 17px, transparent 20px);
+  background-size: 400px 740px;
+  background-position: top center;
+  animation: respirar 5s ease-in-out infinite;
+}
+.luces__cable,
+.luces__color {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background-repeat: repeat-x;
+  background-position: top center;
+}
+.luces__cable { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3Cpath d='M0 8Q60 40 120 8Q180 40 240 8' fill='none' stroke='%2316382a' stroke-width='2.5'/%3E%3Crect x='12' y='13' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='15' cy='27' rx='5' ry='7.5' fill='%237d6426'/%3E%3Crect x='42' y='21' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='45' cy='35' rx='5' ry='7.5' fill='%237a2229'/%3E%3Crect x='72' y='21' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='75' cy='35' rx='5' ry='7.5' fill='%2322573a'/%3E%3Crect x='102' y='13' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='105' cy='27' rx='5' ry='7.5' fill='%2328507a'/%3E%3Crect x='132' y='13' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='135' cy='27' rx='5' ry='7.5' fill='%237d6426'/%3E%3Crect x='162' y='21' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='165' cy='35' rx='5' ry='7.5' fill='%237a2229'/%3E%3Crect x='192' y='21' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='195' cy='35' rx='5' ry='7.5' fill='%2322573a'/%3E%3Crect x='222' y='13' width='6' height='7' rx='1' fill='%2316382a'/%3E%3Cellipse cx='225' cy='27' rx='5' ry='7.5' fill='%2328507a'/%3E%3C/svg%3E"); }
+.luces__color { animation: parpadear 2.8s ease-in-out infinite; }
+.luces__color:nth-child(3) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%23ffd866' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23ffd866' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='15' cy='27' r='15' fill='url(%23g)'/%3E%3Cellipse cx='15' cy='27' rx='5' ry='7.5' fill='%23ffd866'/%3E%3Cellipse cx='13.5' cy='24' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='135' cy='27' r='15' fill='url(%23g)'/%3E%3Cellipse cx='135' cy='27' rx='5' ry='7.5' fill='%23ffd866'/%3E%3Cellipse cx='133.5' cy='24' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E"); animation-delay: -0.0s; }
+.luces__color:nth-child(4) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%23ff6470' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23ff6470' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='45' cy='35' r='15' fill='url(%23g)'/%3E%3Cellipse cx='45' cy='35' rx='5' ry='7.5' fill='%23ff6470'/%3E%3Cellipse cx='43.5' cy='32' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='165' cy='35' r='15' fill='url(%23g)'/%3E%3Cellipse cx='165' cy='35' rx='5' ry='7.5' fill='%23ff6470'/%3E%3Cellipse cx='163.5' cy='32' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E"); animation-delay: -0.7s; }
+.luces__color:nth-child(5) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%235fdc94' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%235fdc94' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='75' cy='35' r='15' fill='url(%23g)'/%3E%3Cellipse cx='75' cy='35' rx='5' ry='7.5' fill='%235fdc94'/%3E%3Cellipse cx='73.5' cy='32' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='195' cy='35' r='15' fill='url(%23g)'/%3E%3Cellipse cx='195' cy='35' rx='5' ry='7.5' fill='%235fdc94'/%3E%3Cellipse cx='193.5' cy='32' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E"); animation-delay: -1.4s; }
+.luces__color:nth-child(6) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%237cc4ff' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%237cc4ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='105' cy='27' r='15' fill='url(%23g)'/%3E%3Cellipse cx='105' cy='27' rx='5' ry='7.5' fill='%237cc4ff'/%3E%3Cellipse cx='103.5' cy='24' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='225' cy='27' r='15' fill='url(%23g)'/%3E%3Cellipse cx='225' cy='27' rx='5' ry='7.5' fill='%237cc4ff'/%3E%3Cellipse cx='223.5' cy='24' rx='1.3' ry='2.4' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E"); animation-delay: -2.1s; }
+@keyframes parpadear {
+  0%, 35%, 100% { opacity: 1; }
+  60%, 75% { opacity: .08; }
+}
+@keyframes respirar {
+  50% { opacity: .45; }
+}
+
+.interior h1 {
+  position: relative; /* por delante de las luces */
+  margin: 0;
+  font-family: "Mountains of Christmas", "Segoe Script", "Snell Roundhand", cursive;
+  font-weight: 700;
+  font-size: clamp(2.7rem, 13.5vw, 5rem);
+  line-height: 1;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+}
+.interior h1 span {
+  display: block;
+  color: #f2c14e;
+}
+.interior h1:focus { outline: none; }
+
+/* Foto instantánea: un solo marco y las imágenes se deslizan dentro */
+.foto {
+  position: relative;
+  width: min(80vw, 42vh, 420px);
+  margin: 0;
+  padding: 14px 14px 64px; /* borde ancho abajo, como las instantáneas */
+  background: #fffdf8;
+  border-radius: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+  transform: rotate(-2deg);
+}
+.marco { position: relative; }
+.carrusel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+/* Con ratón se arrastra la foto */
+@media (hover: hover) and (pointer: fine) {
+  .carrusel { cursor: grab; }
+  .carrusel.arrastrando {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+}
+.carrusel::-webkit-scrollbar { display: none; }
+.carrusel:focus-visible {
+  outline: 3px solid #c8323c;
+  outline-offset: 2px;
+}
+.carrusel img {
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover; /* recorta fotos verticales u horizontales sin deformarlas */
+  scroll-snap-align: center;
+  scroll-snap-stop: always; /* una foto por deslizamiento */
+}
+
+/* Puntos de progreso, sobre la parte de abajo de la foto */
+.puntos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding: 44px 0 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .5)); /* contraste sobre fotos claras */
+  pointer-events: none;
+}
+.puntos span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .5);
+  transition: background .2s;
+}
+.puntos .actual { background: #fff; }
+
+/* Mensaje y foto del cierre */
+.cierre {
+  position: relative;
+  z-index: 2; /* por delante de la nieve */
+  margin: 34px 0 0;
+  font-family: "Mountains of Christmas", "Segoe Script", "Snell Roundhand", cursive;
+  font-weight: 700;
+  font-size: clamp(2rem, 9.5vw, 3.2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  color: #f2c14e;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+}
+.foto--final { transform: rotate(2deg); }
+.foto--final img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* Sobre con tarjeta */
+.correo {
+  --sw: min(80vw, 360px);          /* ancho del sobre */
+  --sh: calc(var(--sw) * .64);     /* alto del sobre */
+  position: relative;
+  z-index: 2; /* por delante de la nieve, para que la tarjeta se lea bien */
+  width: var(--sw);
+  scroll-margin-top: 10px;
+}
+.correo__pista {
+  margin: 0 0 14px;
+  font-family: "Mountains of Christmas", "Segoe Script", "Snell Roundhand", cursive;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: #f2c14e;
+  transition: opacity .3s;
+}
+.sobre {
+  position: relative;
+  padding-bottom: calc(var(--sh) * .4);
+  perspective: 900px;
+}
+.sobre__atras,
+.sobre__frente,
+.sobre__boton {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--sh);
+  border-radius: 5px;
+}
+.sobre__atras {
+  background: #ecdcb4; /* forro crema dorado */
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+}
+.sobre__frente {
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sobre__boton {
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sobre__boton:focus-visible {
+  outline: 3px solid var(--crema);
+  outline-offset: 4px;
+}
+/* Solapa: gira hacia arriba y pasa a quedar detrás de la tarjeta */
+.sobre__solapa {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: calc(var(--sh) * .4);
+  width: 100%;
+  height: calc(var(--sh) * .6);
+  overflow: visible;
+  transform-origin: top;
+  /* Al cerrar espera a que la tarjeta se guarde; al abrir no espera (ver .abierto) */
+  transition: transform .6s ease-in-out 1.3s, z-index 0s 1.6s;
+}
+.sobre__sello {
+  position: absolute;
+  z-index: 5;
+  left: 30%;
+  bottom: calc(var(--sh) * .344);
+  width: 40%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35));
+  pointer-events: none;
+  transition: opacity .25s 1.8s, transform .25s 1.8s;
+}
+
+/* El hueco crece y descubre la tarjeta desde arriba: se ve como si saliera del sobre */
+.sobre__hueco {
+  position: relative;
+  z-index: 2;
+  height: calc(var(--sh) * .6);
+  padding-top: 6px;
+  overflow: hidden;
+  transition: height 1.5s cubic-bezier(.45, 0, .25, 1);
+}
+.tarjeta {
+  width: 94%;
+  margin: 0 auto;
+  padding: 30px 24px calc(var(--sh) * .6 + 22px);
+  color: #3a2a2a;
+  background: #fffdf8;
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 0 7px #fffdf8, inset 0 0 0 9px #c8323c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.tarjeta p { margin: 0 0 1em; }
+.tarjeta .tarjeta__titulo,
+.tarjeta .tarjeta__cierre,
+.tarjeta .tarjeta__firma {
+  font-family: "Mountains of Christmas", "Segoe Script", "Snell Roundhand", cursive;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #b3202c;
+}
+.tarjeta .tarjeta__titulo { font-size: 1.75rem; }
+.tarjeta .tarjeta__cierre { font-size: 1.55rem; }
+.tarjeta .tarjeta__firma {
+  margin: 0;
+  padding-right: 6px;
+  font-size: 2rem;
+  text-align: right;
+  color: #1f5a3c;
+}
+
+.correo.abierto .correo__pista { opacity: 0; }
+.correo.abierto .sobre__sello {
+  opacity: 0;
+  transform: scale(1.3);
+  transition-delay: 0s;
+}
+.correo.abierto .sobre__solapa {
+  z-index: 1;
+  transform: rotateX(180deg);
+  transition-delay: 0s, .3s;
+}
+/* Al girar, la solapa muestra el forro */
+.solapa__papel { fill: #2b7a54; transition: fill 0s 1.6s; }
+.solapa__adornos { transition: opacity 0s 1.6s; }
+.correo.abierto .solapa__papel { fill: #f5e8c8; transition-delay: .3s; }
+.correo.abierto .solapa__adornos { opacity: 0; transition-delay: .3s; }
 
 @media (prefers-reduced-motion: reduce) {
   #nieve { display: none; }
+  .vista,
+  .luces__destellos,
+  .luces__color { animation: none; }
+  .sobre__hueco,
+  .sobre__sello,
+  .sobre__solapa { transition: none !important; }
 }

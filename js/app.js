@@ -1,128 +1,153 @@
 (function () {
   'use strict';
 
-  /* ---------- Cuenta regresiva a Nochebuena ---------- */
   const $ = (id) => document.getElementById(id);
-  const pad = (n) => String(n).padStart(2, '0');
 
-  function objetivo() {
-    const ahora = new Date();
-    let meta = new Date(ahora.getFullYear(), 11, 24, 0, 0, 0);
-    // Si ya pasó la Navidad de este año, contar hacia la del siguiente
-    if (ahora > new Date(ahora.getFullYear(), 11, 26)) {
-      meta = new Date(ahora.getFullYear() + 1, 11, 24);
-    }
-    return meta;
+  /* ---------- Fotos: se deslizan dentro del marco ---------- */
+  // Va antes del regalo para que la copia del fondo ya tenga los puntos
+  const carrusel = $('carrusel');
+  const fotos = [...carrusel.querySelectorAll('img')];
+  const puntos = fotos.map(() => $('puntos').appendChild(document.createElement('span')));
+  let fotoActual = -1;
+
+  function pintarFoto() {
+    const n = Math.round(carrusel.scrollLeft / carrusel.clientWidth) || 0;
+    if (n === fotoActual) return;
+    fotoActual = n;
+    puntos.forEach((p, i) => p.classList.toggle('actual', i === n));
   }
+  carrusel.addEventListener('scroll', pintarFoto, { passive: true });
+  pintarFoto();
 
-  function actualizarCuenta() {
-    const diff = objetivo() - new Date();
-    if (diff <= 0) {
-      document.querySelector('.hero__subtitle').textContent = '¡Ya es Navidad! 🎄';
-      ['cd-dias', 'cd-horas', 'cd-min', 'cd-seg'].forEach((id) => ($(id).textContent = '00'));
+  // En el celular el dedo ya desliza solo; esto permite arrastrar con el ratón
+  let arrastre = null;
+  let soltar = 0;
+  carrusel.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    clearTimeout(soltar);
+    arrastre = { x: e.clientX, inicio: carrusel.scrollLeft, foto: fotoActual };
+    carrusel.setPointerCapture(e.pointerId);
+    carrusel.classList.add('arrastrando');
+  });
+  carrusel.addEventListener('pointermove', (e) => {
+    if (arrastre) carrusel.scrollLeft = arrastre.inicio - (e.clientX - arrastre.x);
+  });
+  function terminarArrastre(e) {
+    if (!arrastre) return;
+    const movido = arrastre.x - e.clientX;
+    const paso = Math.abs(movido) > 40 ? Math.sign(movido) : 0;
+    const destino = Math.max(0, Math.min(fotos.length - 1, arrastre.foto + paso));
+    arrastre = null;
+    carrusel.scrollTo({ left: destino * carrusel.clientWidth, behavior: 'smooth' });
+    soltar = setTimeout(() => carrusel.classList.remove('arrastrando'), 600);
+  }
+  carrusel.addEventListener('pointerup', terminarArrastre);
+  carrusel.addEventListener('pointercancel', terminarArrastre);
+
+  /* ---------- Sobre con la tarjeta ---------- */
+  const correo = $('correo');
+  const hueco = $('hueco');
+  const tarjeta = $('tarjeta');
+  const botonSobre = $('abrir-sobre');
+  const altoTarjeta = () => tarjeta.offsetHeight + 6;
+  let saleTarjeta = 0;
+
+  botonSobre.addEventListener('click', () => {
+    const abrir = !correo.classList.contains('abierto');
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    clearTimeout(saleTarjeta);
+    correo.classList.toggle('abierto', abrir);
+    hueco.inert = !abrir;
+    botonSobre.setAttribute('aria-expanded', String(abrir));
+    botonSobre.setAttribute('aria-label', abrir ? 'Cerrar el sobre' : 'Abrir el sobre');
+    if (!abrir) {
+      hueco.style.height = '';
+      correo.style.minHeight = '';
       return;
     }
-    const s = Math.floor(diff / 1000);
-    $('cd-dias').textContent = pad(Math.floor(s / 86400));
-    $('cd-horas').textContent = pad(Math.floor((s % 86400) / 3600));
-    $('cd-min').textContent = pad(Math.floor((s % 3600) / 60));
-    $('cd-seg').textContent = pad(s % 60);
+    // Primero se levanta la solapa y luego sale la tarjeta
+    saleTarjeta = setTimeout(() => {
+      // Reserva el espacio final desde ya, para poder bajar la página mientras sale
+      correo.style.minHeight = correo.offsetHeight - hueco.offsetHeight + altoTarjeta() + 'px';
+      hueco.style.height = altoTarjeta() + 'px';
+      correo.scrollIntoView({ behavior: sinMovimiento ? 'auto' : 'smooth', block: 'start' });
+    }, sinMovimiento ? 0 : 500);
+  });
+  // Si cambia el ancho (por ejemplo, al girar el teléfono), se ajusta el alto
+  window.addEventListener('resize', () => {
+    if (!hueco.style.height) return;
+    correo.style.minHeight = '';
+    hueco.style.height = altoTarjeta() + 'px';
+  });
+
+  /* ---------- Regalo: abrir y entrar en la caja ---------- */
+  const escena = $('escena');
+  const camara = $('camara');
+  const vista = camara.parentElement;
+  const suelo = $('suelo');
+
+  // El fondo de la caja muestra una copia de la sección 2. Al final del recorrido
+  // mide exactamente lo mismo que la pantalla y se cambia por la sección real.
+  const copia = $('interior').cloneNode(true);
+  [copia, ...copia.querySelectorAll('[id]')].forEach((el) => el.removeAttribute('id'));
+  copia.querySelectorAll('[tabindex]').forEach((el) => el.removeAttribute('tabindex'));
+  copia.inert = true;
+  suelo.appendChild(copia);
+
+  function medir() {
+    const ancho = window.innerWidth;
+    const alto = window.innerHeight;
+    const caja = suelo.parentElement.offsetWidth;
+    if (!caja) return; // la caja ya se quitó
+    escena.style.setProperty('--pantalla-x', ancho + 'px');
+    escena.style.setProperty('--pantalla-y', alto + 'px');
+    escena.style.setProperty('--k', caja / Math.max(ancho, alto));
   }
-  actualizarCuenta();
-  setInterval(actualizarCuenta, 1000);
+  medir();
+  window.addEventListener('resize', medir);
 
-  /* ---------- Lista de regalos (localStorage) ---------- */
-  const CLAVE = 'nvd-regalos';
-  const form = $('regalo-form');
-  const input = $('regalo-input');
-  const lista = $('regalos');
-  const vacio = $('regalos-vacio');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-  let regalos = [];
-  try { regalos = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { regalos = []; }
-
-  function guardar() {
-    try { localStorage.setItem(CLAVE, JSON.stringify(regalos)); } catch (e) { /* modo privado */ }
+  function mostrarInterior() {
+    document.body.classList.add('dentro-del-regalo');
+    escena.hidden = true;
+    $('titulo-interior').focus({ preventScroll: true });
   }
 
-  function pintar() {
-    lista.innerHTML = '';
-    regalos.forEach((r, i) => {
-      const li = document.createElement('li');
-      if (r.hecho) li.classList.add('hecho');
-
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.id = 'regalo-' + i;
-      check.checked = r.hecho;
-      check.addEventListener('change', () => {
-        r.hecho = check.checked;
-        guardar();
-        pintar();
-      });
-
-      const label = document.createElement('label');
-      label.htmlFor = check.id;
-      label.textContent = r.texto;
-
-      const borrar = document.createElement('button');
-      borrar.className = 'borrar';
-      borrar.type = 'button';
-      borrar.setAttribute('aria-label', 'Eliminar ' + r.texto);
-      borrar.textContent = '✕';
-      borrar.addEventListener('click', () => {
-        regalos.splice(i, 1);
-        guardar();
-        pintar();
-      });
-
-      li.append(check, label, borrar);
-      lista.appendChild(li);
+  // Este toque también inicia la música (ver "Música de fondo")
+  escena.addEventListener('click', () => {
+    if (!document.body.classList.contains('cerrada')) return;
+    const flotando = getComputedStyle(vista).transform;
+    document.body.classList.replace('cerrada', 'abierta');
+    // Quien pidió menos movimiento en su equipo pasa directo a la sección
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mostrarInterior();
+      return;
+    }
+    // Deja de flotar con suavidad, para que la cámara llegue bien alineada
+    vista.animate([{ transform: flotando }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
+    camara.addEventListener('animationend', (e) => {
+      if (e.animationName === 'entrar') mostrarInterior();
     });
-    vacio.hidden = regalos.length > 0;
+  });
+
+  /* ---------- Música de fondo ---------- */
+  // Se intenta reproducir al entrar. Casi todos los navegadores lo bloquean
+  // hasta que la persona toca la página; en ese caso arranca con el primer toque.
+  const musica = $('musica');
+  musica.volume = 0.6;
+
+  function reproducir() {
+    if (musica.paused) musica.play().catch(() => { /* bloqueada: se reintenta en el próximo toque */ });
   }
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const texto = input.value.trim();
-    if (!texto) return;
-    regalos.push({ texto, hecho: false });
-    guardar();
-    pintar();
-    input.value = '';
-  });
-
-  pintar();
-
-  /* ---------- Deseos ---------- */
-  const deseos = [
-    'Que la mesa esté llena y el corazón también.',
-    'Que este año te regalen tiempo con quien más quieres.',
-    'Que cada luz del árbol sea un buen recuerdo.',
-    'Que el próximo año llegue con salud y muchas risas.',
-    'Que nunca falte un abrazo ni una galleta de jengibre.',
-    'Que encuentres la paz en las cosas sencillas.',
-    'Que los buenos deseos de hoy se cumplan todo el año.'
-  ];
-  let ultimo = -1;
-  const deseoEl = $('deseo');
-  $('btn-deseo').addEventListener('click', () => {
-    let n;
-    do { n = Math.floor(Math.random() * deseos.length); } while (n === ultimo);
-    ultimo = n;
-    deseoEl.style.opacity = 0;
-    setTimeout(() => {
-      deseoEl.textContent = deseos[n];
-      deseoEl.style.opacity = 1;
-    }, 200);
-  });
+  // Si el teléfono la pausa (por ejemplo, por una llamada), vuelve con el siguiente toque
+  ['click', 'touchend', 'keydown'].forEach((tipo) => document.addEventListener(tipo, reproducir));
+  reproducir();
 
   /* ---------- Nieve ---------- */
   const canvas = $('nieve');
   const ctx = canvas.getContext('2d');
   let copos = [];
-  let activa = true;
-  let rafId = null;
 
   function ajustar() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -156,21 +181,8 @@
       ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
     }
     ctx.fill();
-    rafId = requestAnimationFrame(dibujar);
+    requestAnimationFrame(dibujar);
   }
-
-  const btnNieve = $('btn-nieve');
-  btnNieve.addEventListener('click', () => {
-    activa = !activa;
-    btnNieve.setAttribute('aria-pressed', String(activa));
-    btnNieve.textContent = activa ? '❄️ Nieve: activada' : '❄️ Nieve: desactivada';
-    if (activa) {
-      dibujar();
-    } else {
-      cancelAnimationFrame(rafId);
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    }
-  });
 
   window.addEventListener('resize', ajustar);
   ajustar();
