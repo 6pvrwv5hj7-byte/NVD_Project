@@ -138,11 +138,20 @@
   musica.volume = 0.6;
 
   function reproducir() {
-    if (musica.paused) musica.play().catch(() => { /* bloqueada: se reintenta en el próximo toque */ });
+    if (musica.paused && !document.hidden) musica.play().catch(() => { /* bloqueada: se reintenta en el próximo toque */ });
   }
   // Si el teléfono la pausa (por ejemplo, por una llamada), vuelve con el siguiente toque
   ['click', 'touchend', 'keydown'].forEach((tipo) => document.addEventListener(tipo, reproducir));
   reproducir();
+
+  // Al cerrar la página, cambiar de app o bloquear el teléfono, la música se
+  // detiene; al volver, continúa donde iba.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) musica.pause();
+    else reproducir();
+  });
+  window.addEventListener('pagehide', () => musica.pause());
+  window.addEventListener('pageshow', reproducir);
 
   /* ---------- Nieve ---------- */
   const canvas = $('nieve');
