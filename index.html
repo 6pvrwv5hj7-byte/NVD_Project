@@ -72,7 +72,11 @@
           <img src="img/foto 3.jpg" alt="Foto 3" draggable="false">
           <img src="img/foto 4.jpg" alt="Foto 4" draggable="false">
           <img src="img/foto 5.jpg" alt="Foto 5" draggable="false">
-          <img src="img/foto 6.jpg" alt="Foto 6" draggable="false">
+          <!-- Foto vertical: se ve completa, con la misma foto desenfocada a los lados -->
+          <span style="position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always">
+            <span style="position: absolute; inset: -24px; background: url('img/foto6.jpg') center / cover; filter: blur(14px) brightness(.7)"></span>
+            <img src="img/foto 6.jpg" alt="Foto 6" draggable="false" style="position: relative; display: block; object-fit: contain; scroll-snap-align: none">
+          </span>
         </div>
         <div class="puntos" id="puntos" aria-hidden="true"></div>
         </div>
@@ -95,7 +99,7 @@
           <div class="sobre__hueco" id="hueco" inert>
             <article class="tarjeta" id="tarjeta">
               <p class="tarjeta__titulo">Feliz Navidad, amor mío.</p>
-              <p>Mirando atrás, lo que más valoro de este tiempo es haberlo vivido contigo, en las risas fáciles y también en los días pesados. Ojalá esta noche nos traiga paz, salud y muchos planes juntos para el año que empieza.</p>
+              <p>Mirando atrás, lo que más valoro de este tiempo es haberlo vivido contigo, en las risas fáciles y también en los días pesados. Ojalá esta noche nos traiga paz, abrazos largos y muchos planes juntos para el año que empieza.</p>
               <p>Y para empezar a sumar esos planes, te regalo esta boleta para que la disfrutes mucho.</p>
               <p class="tarjeta__cierre">Te amo con todo mi ser.</p>
               <p class="tarjeta__firma">O.B.X.</p>
